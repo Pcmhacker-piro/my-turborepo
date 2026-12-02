@@ -11,10 +11,10 @@
     "check-types": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@repo/db": "workspace:*",
     "@repo/ui": "workspace:*",
     "next": "16.3.8",
     "react": "19.2.8",
-    "@repo/db": "workspace:*",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
@@ -24,6 +24,7 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.5",
     "eslint": "10.9.1",
+    "nodemon": "^3.1.14",
     "typescript": "7.0.2"
   }
 }
