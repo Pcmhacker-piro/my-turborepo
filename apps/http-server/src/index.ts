@@ -4,7 +4,7 @@ import { db } from "@repo/db";
 const app = express();
 app.use(express.json());
 
-app.get("/", (_req, res) => {
+app.get("/", (req, res) => {
   return res.json("i am from express server!");
 });
 
