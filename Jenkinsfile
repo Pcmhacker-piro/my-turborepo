@@ -31,6 +31,7 @@ pipeline {
           echo "$DOCKERHUB_PSW" | docker login -u "$DOCKERHUB_USR" --password-stdin
           docker push $IMAGE:web-$BUILD_NUMBER
           docker push $IMAGE:web
+          docker logout || true
         '''
       }
     }
@@ -50,9 +51,4 @@ pipeline {
     }
   }
 
-  post {
-    always {
-      sh 'docker logout || true'
-    }
-  }
 }
