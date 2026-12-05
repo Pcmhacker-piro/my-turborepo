@@ -24,13 +24,13 @@ RUN turbo prune web --docker
 
 FROM base AS web-builder
 COPY --from=web-prune /app/out/json/ .
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --store-dir /pnpm/store --fetch-timeout=300000 --fetch-retries=5 --network-concurrency=4
 COPY --from=web-prune /app/out/full/ .
 RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" pnpm --filter @repo/db db:generate
 # Provide DATABASE_URL at build time if Next.js prerenders pages that query Prisma
 ARG DATABASE_URL
 ENV DATABASE_URL=$DATABASE_URL
-RUN pnpm turbo build --filter=web
+RUN pnpm --filter web build
 
 FROM base AS web
 ENV NODE_ENV=production
@@ -50,7 +50,7 @@ RUN turbo prune http-server --docker
 
 FROM base AS http-builder
 COPY --from=http-prune /app/out/json/ .
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --store-dir /pnpm/store --fetch-timeout=300000 --fetch-retries=5 --network-concurrency=4
 COPY --from=http-prune /app/out/full/ .
 RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" pnpm --filter @repo/db db:generate
 RUN pnpm turbo build --filter=http-server
@@ -74,7 +74,7 @@ RUN turbo prune ws-server --docker
 
 FROM base AS ws-builder
 COPY --from=ws-prune /app/out/json/ .
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --store-dir /pnpm/store --fetch-timeout=300000 --fetch-retries=5 --network-concurrency=4
 COPY --from=ws-prune /app/out/full/ .
 RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" pnpm --filter @repo/db db:generate
 RUN pnpm turbo build --filter=ws-server
